@@ -1,0 +1,42 @@
+
+$ ssh qnx 'uname -sr'
+QNX 8.0.0
+
+$ ssh qnx './demo_keyserver &   # early-exit key check (LEAKY)'
+
+$ ssh qnx './probe test 20000 <test-key> > leaky.csv'
+20001 leaky.csv
+
+$ python -m leak analyze --csv leaky.csv
+definite leak: |t|=294.6
+report: workspace/report.md
+**Verdict: DEFINITE LEAK** (|t| = 294.6; leak above 4.5, definite above 10.0)
+
+The service answers 13660 CPU cycles slower when the input is close to the secret. A program on the same ECU can measure this and rebuild the secret step by step. An attacker needs about 20 measurements to see it.
+
+| | fixed input | random input |
+|---|---|---|
+| samples | 6988 | 9012 |
+| mean cycles | 82965.1 | 69305.3 |
+
+Cropping kept the fastest 80% of samples (removes preemption spikes).
+
+$ ssh qnx './demo_keyserver --fixed &   # constant-time check'
+
+$ ssh qnx './probe test 20000 <test-key> > fixed.csv'
+20001 fixed.csv
+
+$ python -m leak analyze --csv fixed.csv
+no leak detected: |t|=1.8
+report: workspace/report.md
+**Verdict: NO LEAK DETECTED** (|t| = 1.8; leak above 4.5, definite above 10.0)
+
+The service answered in the same time for both kinds of input. No leak was visible in 19800 measurements.
+
+| | fixed input | random input |
+|---|---|---|
+| samples | 9860 | 9940 |
+| mean cycles | 91041.1 | 90364.9 |
+
+Cropping kept the fastest 99% of samples (removes preemption spikes).
+
