@@ -69,3 +69,7 @@ QNX SDP 8.0, QEMU x86_64 VM:
 
 - All target C programs compile with `qcc -Vgcc_ntox86_64 -Wall -Wextra` with no warnings.
 - The demo server in early-exit mode produced **definite leak**, |t| = 33.3 (20,000 samples); constant-time mode produced **no leak detected**, |t| = 1.4.
+
+A second independent run (the one recorded in the demo video) gave |t| = 294.6 for the early-exit server and |t| = 1.8 for the constant-time server (leak threshold 4.5).
+
+Measurement note: the QNX 8.0 VM ran in QEMU with CPU emulation (no KVM acceleration), so absolute timings differ from real hardware; verdicts and pass/fail results are what is verified.
