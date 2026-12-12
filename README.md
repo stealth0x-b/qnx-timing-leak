@@ -18,7 +18,7 @@ This tool measures it and proves the impact.
    constant-time compare.
 2. `target/probe.c` — a QNX client that times the `MsgSend` round trip with
    `ClockCycles()`, pins itself to one CPU and runs at a fixed priority. It writes
-   `class,cycles` CSV lines (dudect two-class design), or, in `recover` mode, rebuilds
+   `class,cycles` CSV lines (dudect two-class design), or, in `recover` mode, attempts to rebuild
    the demo key from timings alone.
 3. `leak/` — the host analyzer: a Welch *t*-test with dudect-style percentile cropping
    and Welford statistics. Verdict: |t| > 4.5 = leak, > 10 = definite leak. It also
@@ -50,11 +50,10 @@ on the host:    mv out.csv workspace/ ; python -m leak analyze --csv out.csv
 ```
 
 ## Honest limits
-- The numbers above are from the simulator. Absolute cycle counts and the samples-needed
-  estimate must be re-measured on the real ECU; the *method* and the code are what ship.
+- Absolute cycle counts and the samples-needed estimate must be re-measured on the real ECU.
 - The analyzer is a leak **detector**, not a prover: "no leak detected" means none was
   visible at this sample size, not that none exists. Raise `--samples` to push further.
-- `recover` runs only against the demo server (a key you set). It is an impact proof.
+- `recover` rebuilds the demo key in the simulator. On QEMU it did not converge with 101–301 samples per guess; full recovery on hardware needs more samples or a more robust statistic. Leak detection is the verified feature.
 
 ## Safety
 No network code, no listening ports, no shell. Host side is Python standard library only.
@@ -63,3 +62,10 @@ and non-VM IP addresses. See `SECURITY.md`. Run `python scripts/check_before_pub
 before sharing anything.
 
 MIT License. (c) 2026 Stealth0x.
+
+## Verified on real QNX 8.0
+
+QNX SDP 8.0, QEMU x86_64 VM:
+
+- All target C programs compile with `qcc -Vgcc_ntox86_64 -Wall -Wextra` with no warnings.
+- The demo server in early-exit mode produced **definite leak**, |t| = 33.3 (20,000 samples); constant-time mode produced **no leak detected**, |t| = 1.4.

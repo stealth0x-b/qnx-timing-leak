@@ -10,7 +10,7 @@ può misurare quanto ci mette a rispondere. Se ci mette tempi diversi a seconda 
 Trova la falla e ricostruisce la chiave di prova dai soli tempi.
 
     python -m leak sim --mode fixed
-Versione sicura: nessuna falla.
+Versione a tempo costante: nessuna falla rilevata nel test.
 
 I report finiscono nella cartella `workspace/` (report.md in parole semplici, report.json per i tool).
 
@@ -18,6 +18,8 @@ I report finiscono nella cartella `workspace/` (report.md in parole semplici, re
 1. Compili i due programmi C in `target/` con `qcc -Vgcc_ntox86_64`.
 2. Sulla scheda avvii il servizio di prova e poi il "probe", che scrive un file CSV.
 3. Sul PC: sposti il CSV in `workspace/` e lanci `python -m leak analyze --csv out.csv`.
+
+La ricostruzione della chiave funziona nel simulatore. Su QEMU non è riuscita con 101–301 campioni per tentativo: su hardware servono più campioni o una statistica più robusta. La funzione verificata è il rilevamento della falla.
 
 ## Regole
 Niente rete, niente porte aperte, solo libreria standard. Tutti i file restano in `workspace/`.
